@@ -2,8 +2,6 @@ import sys
 import os
 import numpy as np
 
-# TODO:
-# Make it prettier
 
 if sys.platform.startswith("linux"):
     os.environ.setdefault("QT_QPA_PLATFORM", "xcb")
@@ -107,16 +105,16 @@ class MuscleApp(QMainWindow):
 
         # Velocity operating point is bound to a percentage (0-100%) to safely scale when Vmax changes
         self.spin_v, self.slider_v, hl_v = create_control(0.0, 100.0, 20.0, step=1.0, decimals=1)
-        self.spin_v.setSuffix(" % of Vmax")
+        self.spin_v.setSuffix(" %")
 
         self.check_power = QCheckBox("Overlay Mechanical Power")
         self.check_power.setChecked(True)
         self.check_power.stateChanged.connect(self.update_simulation)
 
-        form_params.addRow("Isometric Force (F0) [N]:", hl_F0)
-        form_params.addRow("Max Shortening Velocity (Vmax) [L0/s]:", hl_Vmax)
-        form_params.addRow("Curvature Constant (k = a/F0):", hl_k)
-        form_params.addRow("Operating Velocity (v):", hl_v)
+        form_params.addRow("Isometric Force (F<sub>0</sub>) [N]:", hl_F0)
+        form_params.addRow("Max Shortening Velocity (V<sub>max</sub>) [L<sub>0</sub>/s]:", hl_Vmax)
+        form_params.addRow("Curvature Constant (k = a/F<sub>0</sub>):", hl_k)
+        form_params.addRow("Operating Velocity (v) [% of V<sub>max</sub>]:", hl_v)
         form_params.addRow("", self.check_power)
         
         self.group_params.setLayout(form_params)
@@ -192,11 +190,11 @@ class MuscleApp(QMainWindow):
         P_op = F_op * v_op
 
         # Update text readouts (a and b remain derived internally)
-        self.lbl_vmax.setText(f"V_max: {v_max:.2f} L0/s")
+        self.lbl_vmax.setText(f"V<sub>max</sub>: {v_max:.2f} L<sub>0</sub>/s")
         self.lbl_ratio.setText(f"Curvature (k): {params['k']:.2f}")
         self.lbl_F.setText(f"Force (F): {F_op:.2f} N")
-        self.lbl_v.setText(f"Velocity (v): {v_op:.2f} L0/s")
-        self.lbl_P.setText(f"Power (P): {P_op:.1f} N·L0/s")
+        self.lbl_v.setText(f"Velocity (v): {v_op:.2f} L<sub>0</sub>/s")
+        self.lbl_P.setText(f"Power (P): {P_op:.1f} N·L<sub>0</sub>/s")
 
         # Trigger canvas redraw
         self.canvas.update_plot(self.model, params, v_op, self.check_power.isChecked())

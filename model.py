@@ -7,21 +7,21 @@ CONDITION_PRESETS = {
         "F0": 1059.9,
         "Vmax": 10.0,
         "k": 0.30,
-        "tooltip": "Average adult skeletal muscle (F0=1059.9 N, Vmax=10.0 L0/s, k=0.30)",
+        "tooltip": "Average adult skeletal muscle (F<sub>0</sub>=1059.9 N, V<sub>max</sub>=10.0 L<sub>0</sub>/s, k=0.30)",
     },
     "trained": {
         "label": "Trained",
         "F0": 1193.4,
         "Vmax": 10.69,
         "k": 0.32,
-        "tooltip": "Strength/power-trained muscle with greater cross-sectional area and fast-twitch output (F0=1193.4 N, Vmax=10.69 L0/s, k=0.32)",
+        "tooltip": "Strength/power-trained muscle with greater cross-sectional area and fast-twitch output (F<sub>0</sub>=1193.4 N, V<sub>max</sub>=10.69 L<sub>0</sub>/s, k=0.32)",
     },
     "atrophied": {
         "label": "Atrophied",
         "F0": 953.91,
         "Vmax": 10.0,
         "k": 0.30,
-        "tooltip": "Atrophied muscle with reduced cross-sectional area and force output (F0=953.91 N, Vmax=10.0 L0/s, k=0.30)",
+        "tooltip": "Atrophied muscle with reduced cross-sectional area and force output (F<sub>0</sub>=953.91 N, V<sub>max</sub>=10.0 L<sub>0</sub>/s, k=0.30)",
     },
 }
 
