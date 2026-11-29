@@ -2,8 +2,6 @@ import sys
 import os
 import numpy as np
 
-# TODO:
-# Make it prettier
 
 if sys.platform.startswith("linux"):
     os.environ.setdefault("QT_QPA_PLATFORM", "xcb")
@@ -20,7 +18,7 @@ from visualizer import MuscleVisualizer, ArmVisualizer
 class MuscleApp(QMainWindow):
     def __init__(self):
         super().__init__()
-        self.setWindowTitle("Hill-Type Muscle Contraction Simulator")
+        self.setWindowTitle("Muscle Contraction Simulator")
         self.resize(1150, 780)
         
         self.model = ClassicalHillModel()
@@ -38,7 +36,7 @@ class MuscleApp(QMainWindow):
         self.control_panel = QVBoxLayout()
 
         # 1a. Muscle Condition Presets (above Hill Parameters & Controls)
-        self.group_condition = QGroupBox("Muscle Condition")
+        self.group_condition = QGroupBox("Conditions")
         condition_layout = QHBoxLayout()
         self.condition_group = QButtonGroup(self)
         self.condition_radios = {}
@@ -55,15 +53,15 @@ class MuscleApp(QMainWindow):
         self.control_panel.addWidget(self.group_condition)
 
         # 1b. Hill Parameters & Controls
-        self.group_params = QGroupBox("Hill Parameters && Controls")
+        self.group_params = QGroupBox("Set Parameters")
         form_params = QFormLayout()
         
         # Helper to create linked Slider + SpinBox (supports fractional steps)
-        def create_control(min_v, max_v, default, step=1.0, decimals=1):
+        def create_control(min_v, max_v, default, step=1.0, decimals=1, spin_step=None):
             spin = QDoubleSpinBox()
             spin.setRange(min_v, max_v)
             spin.setDecimals(decimals)
-            spin.setSingleStep(step)
+            spin.setSingleStep(step if spin_step is None else spin_step)
             spin.setValue(default)
 
             slider = QSlider(Qt.Orientation.Horizontal)
@@ -93,8 +91,12 @@ class MuscleApp(QMainWindow):
             return spin, slider, hl
 
         default_preset = CONDITION_PRESETS["average"]
-        self.spin_F0, self.slider_F0, hl_F0 = create_control(10.0, 500.0, default_preset["F0"], step=1.0, decimals=1)
-        self.spin_Vmax, self.slider_Vmax, hl_Vmax = create_control(10.0, 500.0, default_preset["Vmax"], step=1.0, decimals=1)
+        self.spin_F0, self.slider_F0, hl_F0 = create_control(
+            100.0, 2000.0, default_preset["F0"], step=0.01, decimals=2, spin_step=10.0
+        )
+        self.spin_Vmax, self.slider_Vmax, hl_Vmax = create_control(
+            1.0, 20.0, default_preset["Vmax"], step=0.01, decimals=2, spin_step=0.1
+        )
         self.spin_k, self.slider_k, hl_k = create_control(0.05, 1.00, default_preset["k"], step=0.01, decimals=2)
 
         for key, radio in self.condition_radios.items():
@@ -103,23 +105,23 @@ class MuscleApp(QMainWindow):
 
         # Velocity operating point is bound to a percentage (0-100%) to safely scale when Vmax changes
         self.spin_v, self.slider_v, hl_v = create_control(0.0, 100.0, 20.0, step=1.0, decimals=1)
-        self.spin_v.setSuffix(" % of Vmax")
+        self.spin_v.setSuffix(" %")
 
         self.check_power = QCheckBox("Overlay Mechanical Power")
         self.check_power.setChecked(True)
         self.check_power.stateChanged.connect(self.update_simulation)
 
-        form_params.addRow("Isometric Force (F0) [N]:", hl_F0)
-        form_params.addRow("Max Shortening Velocity (Vmax) [mm/s]:", hl_Vmax)
-        form_params.addRow("Curvature Constant (k = a/F0):", hl_k)
-        form_params.addRow("Operating Velocity (v):", hl_v)
+        form_params.addRow("Isometric Force (F<sub>0</sub>) [N]:", hl_F0)
+        form_params.addRow("Max Shortening Velocity (V<sub>max</sub>) [L<sub>0</sub>/s]:", hl_Vmax)
+        form_params.addRow("Curvature Constant (k = a/F<sub>0</sub>):", hl_k)
+        form_params.addRow("Operating Velocity (v) [% of V<sub>max</sub>]:", hl_v)
         form_params.addRow("", self.check_power)
         
         self.group_params.setLayout(form_params)
         self.control_panel.addWidget(self.group_params)
         
         # 2. Live Readouts Group
-        group_readouts = QGroupBox("Instantaneous Mechanics Readout")
+        group_readouts = QGroupBox("Current Readout")
         layout_readouts = QGridLayout()
         
         self.lbl_vmax = QLabel()
@@ -188,11 +190,11 @@ class MuscleApp(QMainWindow):
         P_op = F_op * v_op
 
         # Update text readouts (a and b remain derived internally)
-        self.lbl_vmax.setText(f"V_max: {v_max:.1f} mm/s")
+        self.lbl_vmax.setText(f"V<sub>max</sub>: {v_max:.2f} L<sub>0</sub>/s")
         self.lbl_ratio.setText(f"Curvature (k): {params['k']:.2f}")
-        self.lbl_F.setText(f"Force (F): {F_op:.1f} N")
-        self.lbl_v.setText(f"Velocity (v): {v_op:.1f} mm/s")
-        self.lbl_P.setText(f"Power (P): {P_op:.1f} mW")
+        self.lbl_F.setText(f"Force (F): {F_op:.2f} N")
+        self.lbl_v.setText(f"Velocity (v): {v_op:.2f} L<sub>0</sub>/s")
+        self.lbl_P.setText(f"Power (P): {P_op:.1f} N·L<sub>0</sub>/s")
 
         # Trigger canvas redraw
         self.canvas.update_plot(self.model, params, v_op, self.check_power.isChecked())

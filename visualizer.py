@@ -35,7 +35,7 @@ class MuscleVisualizer(FigureCanvasQTAgg):
         
         # 1. Plot Force-Velocity Curve
         self.ax_fv.plot(v_arr, F_arr, 'b-', linewidth=2, label='F-v Curve')
-        self.ax_fv.set_xlabel('Shortening Velocity (mm/s)')
+        self.ax_fv.set_xlabel(r'Shortening Velocity (L$_0$/s)')
         self.ax_fv.set_ylabel('Force (N)', color='b')
         self.ax_fv.tick_params(axis='y', labelcolor='b')
         self.ax_fv.set_xlim(0, max(v_max * 1.1, 1))
@@ -53,7 +53,7 @@ class MuscleVisualizer(FigureCanvasQTAgg):
         if show_power:
             P_arr = F_arr * v_arr
             self.ax_power.plot(v_arr, P_arr, 'g--', linewidth=2, alpha=0.7, label='Power')
-            self.ax_power.set_ylabel('Power (N·mm/s or mW)', color='g')
+            self.ax_power.set_ylabel(r'Power (N·L$_0$/s)', color='g')
             self.ax_power.tick_params(axis='y', labelcolor='g')
             max_P = np.max(P_arr) if len(P_arr) > 0 else 1
             self.ax_power.set_ylim(0, max(max_P * 1.1, 1))
@@ -289,9 +289,9 @@ class ArmVisualizer(FigureCanvasQTAgg):
         if r <= 0.005:
             mode, motion = 'Isometric contraction', 'no movement'
         elif force_ratio <= 0.005:
-            mode, motion = 'Unloaded shortening (V = Vmax)', f'movement: v = {v_op:.1f} mm/s'
+            mode, motion = r'Unloaded shortening (V = V$_{\mathrm{max}}$)', rf'movement: v = {v_op:.2f} L$_0$/s'
         else:
-            mode, motion = 'Concentric contraction', f'movement: v = {v_op:.1f} mm/s'
+            mode, motion = 'Concentric contraction', rf'movement: v = {v_op:.2f} L$_0$/s'
         ax.text(0.55, -0.30, mode, ha='center', va='center', fontsize=11, fontweight='bold')
         ax.text(0.55, -0.43, f'{motion}\ntension = load = {F_op:.1f} N',
                 ha='center', va='top', fontsize=9)
