@@ -14,6 +14,8 @@
   const TENDON_ORIGIN = 0.1;
   const TENDON_INSERTION = 0.08;
   const BELLY_HALF_WIDTH = 0.09;         // belly half-width at resting length
+  const LOAD_REF = 500;                  // N; the largest F0 the slider allows (CONTROLS.F0.max in app.js)
+  const PLATE_R_MIN = 0.07, PLATE_R_MAX = 0.2;   // weight radius for a tiny load / for LOAD_REF
   const X_MIN = -0.35, X_MAX = 1.45, Y_MIN = -0.65, Y_MAX = 1.4;
 
   const add = (a, b) => [a[0] + b[0], a[1] + b[1]];
@@ -36,7 +38,9 @@
   /**
    * Elbow flexor lifting a load, driven by the current operating point.
    *  - Tension in the muscle = load in the hand = F (steady shortening, as in Hill's
-   *    afterloaded experiments), so the weight's size scales with F/F0.
+   *    afterloaded experiments). The weight is sized by F in newtons against a fixed
+   *    reference (LOAD_REF), so a stronger muscle (higher F0) lifts a visibly bigger
+   *    weight, and the weight still shrinks as v rises. Its area is proportional to F.
    *  - Muscle colour intensity scales with F/F0 (force output).
    *  - Elbow flexion uses the same v/Vmax ratio as the sarcomere panel.
    *  - The belly keeps constant volume: width ~ 1/sqrt(length).
@@ -54,6 +58,7 @@
     const pt = s / 115;   // px per matplotlib point at the Python app's size
 
     const forceRatio = F0 > 0 ? HillSim.clip(FOp / F0, 0, 1) : 0;
+    const loadRatio = HillSim.clip(FOp / LOAD_REF, 0, 1);
     const r = HillSim.clip(contractionRatio, 0, 1);
 
     const alpha = (MAX_FLEXION_DEG * r * Math.PI) / 180;
@@ -140,10 +145,10 @@
     ctx.lineWidth = 1.2 * pt;
     ctx.stroke();
 
-    // --- Load in the hand (size ~ F/F0) ---
+    // --- Load in the hand (area ~ F in newtons, so radius ~ sqrt(F)) ---
     const hp = P(hand);
     if (forceRatio > 0.005) {
-      const plateR = 0.05 + 0.11 * forceRatio;
+      const plateR = PLATE_R_MIN + (PLATE_R_MAX - PLATE_R_MIN) * Math.sqrt(loadRatio);
       HillSim.circle(ctx, hp[0], hp[1], plateR * s, "#7f8c8d", "#2c3e50", 1.5 * pt);
       HillSim.circle(ctx, hp[0], hp[1], plateR * 0.35 * s, "#bdc3c7", "#2c3e50", 1 * pt);
     }
@@ -174,6 +179,6 @@
     ctx.fillText(motion, mp[0], mp[1]);
     ctx.fillText(`tension = load = ${HillSim.fmt(FOp, 1)} N`, mp[0], mp[1] + small * 1.25);
 
-    return { alpha, forceRatio, colour };
+    return { alpha, forceRatio, loadRatio, colour };
   };
 })((window.HillSim = window.HillSim || {}));

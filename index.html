@@ -75,26 +75,34 @@
           <div class="wide"><dt>Power (P)</dt><dd id="ro-P"></dd></div>
         </dl>
       </section>
-
-      <figure class="card figure">
-        <figcaption class="card-title">Whole Muscle (Bicep)</figcaption>
-        <canvas id="arm-canvas" class="canvas-arm" role="img"
-                aria-label="Arm with a bicep muscle lifting a weight at the current operating point"></canvas>
-      </figure>
     </section>
 
     <section class="column plots" aria-label="Plots">
       <figure class="card figure">
         <figcaption class="card-title">Dynamics: Force-Velocity &amp; Power</figcaption>
-        <canvas id="fv-canvas" class="canvas-fv" role="img"
-                aria-label="Force-velocity curve with power overlay and the current operating point"></canvas>
+        <div class="canvas-box box-fv">
+          <canvas id="fv-canvas" class="canvas-fv" role="img"
+                  aria-label="Force-velocity curve with power overlay and the current operating point"></canvas>
+        </div>
       </figure>
 
-      <figure class="card figure">
-        <figcaption class="card-title">Mechanical Schematic (Sarcomere)</figcaption>
-        <canvas id="sarc-canvas" class="canvas-sarc" role="img"
-                aria-label="Sarcomere with actin, myosin and bound or free myosin heads"></canvas>
-      </figure>
+      <div class="plot-row">
+        <figure class="card figure">
+          <figcaption class="card-title">Mechanical Schematic (Sarcomere)</figcaption>
+          <div class="canvas-box box-sarc">
+            <canvas id="sarc-canvas" class="canvas-sarc" role="img"
+                    aria-label="Sarcomere with actin, myosin and bound or free myosin heads"></canvas>
+          </div>
+        </figure>
+
+        <figure class="card figure">
+          <figcaption class="card-title">Whole Muscle (Bicep)</figcaption>
+          <div class="canvas-box box-arm">
+            <canvas id="arm-canvas" class="canvas-arm" role="img"
+                    aria-label="Arm with a bicep muscle lifting a weight at the current operating point"></canvas>
+          </div>
+        </figure>
+      </div>
     </section>
   </main>
 

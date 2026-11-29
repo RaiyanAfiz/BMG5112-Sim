@@ -29,60 +29,66 @@ html, body { margin: 0; }
 body {
   background: var(--bg);
   color: var(--fg);
-  font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font: 14px/1.35 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   -webkit-text-size-adjust: 100%;
 }
 
+/* Header: title and model equation share one line when there is room */
 .app-header {
-  max-width: 1440px;
+  max-width: 1600px;
   margin: 0 auto;
-  padding: 20px 16px 4px;
+  padding: 10px 16px 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 16px;
 }
 
 .app-header h1 {
   margin: 0;
-  font-size: clamp(1.25rem, 2.4vw, 1.6rem);
+  font-size: clamp(1.1rem, 1.8vw, 1.3rem);
   font-weight: 650;
   letter-spacing: -0.01em;
 }
 
 .subtitle {
-  margin: 4px 0 0;
+  margin: 0;
   color: var(--muted);
-  font-size: 0.92rem;
+  font-size: 0.88rem;
 }
 
 .layout {
-  max-width: 1440px;
+  width: 100%;
+  max-width: 1600px;
   margin: 0 auto;
-  padding: 12px 16px 16px;
+  padding: 8px 16px;
   display: grid;
-  grid-template-columns: minmax(330px, 1fr) minmax(0, 2fr);
-  gap: 16px;
+  grid-template-columns: minmax(300px, 1fr) minmax(0, 2.4fr);
+  gap: 10px;
   align-items: start;
 }
 
 .column {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 8px;
   min-width: 0;
 }
 
 .card {
   background: var(--card);
   border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 14px 16px 16px;
+  border-radius: 8px;
+  padding: 8px 12px 10px;
   margin: 0;
   min-width: 0;
 }
 
 fieldset.card legend,
 .card-title {
-  font-size: 0.95rem;
+  font-size: 0.9rem;
   font-weight: 650;
-  margin: 0 0 10px;
+  margin: 0 0 4px;
   padding: 0;
 }
 
@@ -97,7 +103,7 @@ fieldset.card legend + * { clear: both; }
 .radio-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 18px;
+  gap: 4px 16px;
 }
 
 .radio,
@@ -116,12 +122,11 @@ input[type="range"] {
 }
 
 /* Slider + number controls */
-.control { margin-bottom: 12px; }
+.control { margin-bottom: 4px; }
 
 .control > label {
   display: block;
-  font-size: 0.9rem;
-  margin-bottom: 2px;
+  font-size: 0.85rem;
 }
 
 .control-row {
@@ -134,13 +139,13 @@ input[type="range"] {
   flex: 1 1 auto;
   min-width: 0;
   margin: 0;
-  height: 28px;
+  height: 24px;
 }
 
 .control-row input[type="number"] {
   flex: 0 0 auto;
   width: 5.6em;
-  padding: 4px 6px;
+  padding: 2px 6px;
   font: inherit;
   font-variant-numeric: tabular-nums;
   color: var(--fg);
@@ -163,56 +168,110 @@ input[type="range"] {
 
 .unit {
   color: var(--muted);
-  font-size: 0.85rem;
+  font-size: 0.8rem;
   white-space: nowrap;
 }
 
 .check { margin-top: 2px; }
 
-/* Readouts */
+/* Readouts: three columns, two rows */
 .readouts {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px 16px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px 12px;
   margin: 0;
 }
 
 .readouts div { min-width: 0; }
-.readouts .wide { grid-column: 1 / -1; }
+.readouts .wide { grid-column: span 2; }
 
 .readouts dt {
   color: var(--muted);
-  font-size: 0.82rem;
+  font-size: 0.78rem;
 }
 
 .readouts dd {
   margin: 0;
-  font-size: 1.05rem;
+  font-size: 0.98rem;
   font-weight: 650;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
-/* Figures */
-.figure { padding-bottom: 12px; }
+/* Figures: the canvas fills its box, and the box sets the size */
+.figure {
+  display: flex;
+  flex-direction: column;
+}
+
+.canvas-box {
+  position: relative;
+  min-width: 0;
+}
+
+.plot-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);   /* stacked on narrow screens */
+  gap: 8px;
+  min-width: 0;
+}
 
 canvas {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
+  height: 100%;
 }
-
-.canvas-fv   { aspect-ratio: 2.1 / 1; min-height: 260px; }
-.canvas-sarc { aspect-ratio: 2.6 / 1; min-height: 290px; }
-.canvas-arm  { aspect-ratio: 4.2 / 3.6; min-height: 280px; max-height: 420px; }
 
 .app-footer {
-  max-width: 1440px;
+  max-width: 1600px;
   margin: 0 auto;
-  padding: 4px 16px 24px;
+  padding: 0 16px 6px;
   color: var(--muted);
-  font-size: 0.82rem;
+  font-size: 0.75rem;
 }
 
+/* Wide screens: fit everything in the window, like the desktop app.
+   The canvases share whatever height is left after the controls. If the window is
+   too short for their minimum sizes, the page scrolls instead of squashing them. */
+@media (min-width: 901px) {
+  body {
+    height: 100vh;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .app-header,
+  .app-footer { flex: none; width: 100%; }
+
+  .layout {
+    flex: 1 0 auto;
+    grid-template-rows: 1fr;
+    align-items: stretch;
+  }
+
+  .figure { flex: 1 1 0; }
+  .canvas-box { flex: 1 1 0; }
+
+  /* Force-velocity plot on top, the sarcomere + arm row below */
+  .plots > .figure { flex-grow: 1.1; }
+  .plot-row {
+    flex: 1 1 0;
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+    align-items: stretch;
+  }
+
+  .box-arm  { min-height: 170px; }
+  .box-fv   { min-height: 200px; }
+  .box-sarc { min-height: 210px; }
+}
+
+/* Narrow screens: one column that scrolls, with fixed canvas shapes */
 @media (max-width: 900px) {
   .layout { grid-template-columns: minmax(0, 1fr); }
-  .canvas-sarc { min-height: 320px; }
+  .box-fv   { aspect-ratio: 2.1 / 1; min-height: 240px; }
+  .box-sarc { aspect-ratio: 2.6 / 1; min-height: 300px; }
+  .box-arm  { aspect-ratio: 4.2 / 3.6; min-height: 260px; max-height: 420px; }
 }

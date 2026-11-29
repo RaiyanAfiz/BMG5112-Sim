@@ -25,4 +25,4 @@ The site appears at `https://<owner>.github.io/BMG5112-Sim/` after a minute or t
 | `js/arm.js` | `visualizer.py` (`ArmVisualizer`) | Whole-muscle (elbow flexor) view |
 | `js/draw.js` | (new) | Shared canvas helpers |
 
-The numbers and graphics match the Python version. The myosin-head binding thresholds are copied from the Python app's `np.random.default_rng(42)` draw, so the same heads are bound in both versions. If the model or graphics change on `main`, the matching file here needs the same change.
+The numbers and graphics match the Python version. The myosin-head binding thresholds are copied from the Python app's `np.random.default_rng(42)` draw, so the same heads are bound in both versions. One deliberate difference: in the whole-muscle view the weight is sized by the force F in newtons (area proportional to F, against a 500 N reference), not by F/F0, so a stronger muscle lifts a visibly bigger weight. If the model or graphics change on `main`, the matching file here needs the same change.
