@@ -129,15 +129,13 @@
     });
   }
 
-  // Redraw on resize and when the system light/dark theme changes
+  // Redraw on resize
   if ("ResizeObserver" in window) {
     const ro = new ResizeObserver(scheduleUpdate);
     Object.values(canvases).forEach((c) => ro.observe(c));
   } else {
     window.addEventListener("resize", scheduleUpdate);
   }
-  const mq = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)");
-  if (mq && mq.addEventListener) mq.addEventListener("change", scheduleUpdate);
 
   Object.keys(CONTROLS).forEach(showValue);
   $("power-check").checked = state.showPower;

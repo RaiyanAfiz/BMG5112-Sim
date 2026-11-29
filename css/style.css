@@ -1,7 +1,7 @@
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
 
-  --bg: #f3f4f6;
+  --bg: #ffffff;
   --card: #ffffff;
   --fg: #1c222b;
   --muted: #5b6573;
@@ -20,29 +20,6 @@
   --c-myosin: #1f4fd8;
   --c-head-bound: #f08000;
   --c-head-free: #808080;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0f1318;
-    --card: #171c23;
-    --fg: #e6e9ee;
-    --muted: #9aa4b2;
-    --border: #2a313b;
-    --accent: #6f9bff;
-
-    --grid: #2f3742;
-    --axis: #5c6672;
-    --legend-bg: rgba(23, 28, 35, 0.92);
-    --c-fv: #6f9bff;
-    --c-power: #4cc77a;
-    --c-op: #ff6b6b;
-    --c-zdisc: #e6e9ee;
-    --c-actin: #ff6b6b;
-    --c-myosin: #6f9bff;
-    --c-head-bound: #ffa64d;
-    --c-head-free: #9aa4b2;
-  }
 }
 
 * { box-sizing: border-box; }

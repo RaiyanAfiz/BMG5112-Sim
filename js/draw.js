@@ -18,6 +18,8 @@
     const ctx = canvas.getContext("2d");
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = "#ffffff";   // white plot background
+    ctx.fillRect(0, 0, W, H);
     ctx.lineCap = "butt";
     ctx.lineJoin = "round";
     ctx.setLineDash([]);
@@ -25,7 +27,7 @@
     return { ctx, W, H };
   };
 
-  /** Reads the drawing colours from CSS custom properties (so dark mode works). */
+  /** Reads the drawing colours from CSS custom properties. */
   HillSim.readTheme = function () {
     const cs = getComputedStyle(document.documentElement);
     const v = (name) => cs.getPropertyValue(name).trim();

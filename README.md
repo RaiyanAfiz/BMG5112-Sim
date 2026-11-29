@@ -17,7 +17,7 @@ The site appears at `https://<owner>.github.io/BMG5112-Sim/` after a minute or t
 ## Files
 | File | Ported from | What it does |
 |---|---|---|
-| `index.html`, `css/style.css` | `app.py` (layout) | Page layout, controls, light/dark theme |
+| `index.html`, `css/style.css` | `app.py` (layout) | Page layout, controls, white theme |
 | `js/model.js` | `model.py` | Hill model and the muscle-condition presets |
 | `js/app.js` | `app.py` | Connects the controls to the model and the graphics |
 | `js/fv-plot.js` | `visualizer.py` (`MuscleVisualizer`) | Force-velocity curve, power overlay, operating point |
