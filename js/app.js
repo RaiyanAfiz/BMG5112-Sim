@@ -47,7 +47,7 @@
     range.addEventListener("input", () => {
       if (setValue(key, range.value)) {
         num.value = state[key].toFixed(c.decimals);
-        scheduleUpdate();
+        paramsChanged();
       }
     });
     // While typing: apply only values that are already in range
@@ -55,7 +55,7 @@
       const v = Number(num.value);
       if (num.value !== "" && Number.isFinite(v) && v >= c.min && v <= c.max && setValue(key, v)) {
         range.value = String(state[key]);
-        scheduleUpdate();
+        paramsChanged();
       }
     });
     // On commit (Enter / blur / spinner): clamp and tidy the display
@@ -63,7 +63,7 @@
       if (!setValue(key, num.value === "" ? state[key] : num.value)) return;
       num.value = state[key].toFixed(c.decimals);
       range.value = String(state[key]);
-      scheduleUpdate();
+      paramsChanged();
     });
   });
 
@@ -91,13 +91,103 @@
     setValue("Vmax", p.Vmax);
     setValue("k", p.k);
     ["F0", "Vmax", "k"].forEach(showValue);
-    scheduleUpdate();
+    paramsChanged();
   }
 
   $("power-check").addEventListener("change", (e) => {
     state.showPower = e.target.checked;
     scheduleUpdate();
   });
+
+  // ---- Arm animation ----------------------------------------------------------
+  // The forearm lifts from horizontal to ARM_LIFT_RAD, drops back, pauses and repeats.
+  // Lift speed follows the real joint speed for the operating velocity:
+  //   angular speed = shortening velocity / moment arm,
+  // slowed down by SLOWDOWN so it can be followed by eye.
+  const MOMENT_ARM_MM = 40;   // biceps moment arm at the elbow (about 4 cm)
+  const SLOWDOWN = 4;
+  const RETURN_S = 0.5;       // lowering back down (not part of the model)
+  const HOLD_S = 0.3;         // pause at the bottom before the next lift
+
+  const anim = { playing: false, alpha: 0, phase: "lift", t: 0, last: null, raf: 0 };
+  const playBtn = $("arm-play");
+  let armArgs = null;         // latest [contractionRatio, FOp, F0, vOp] from update()
+
+  function armPose() {
+    return { alpha: anim.alpha, returning: anim.phase !== "lift", slowdown: anim.playing ? SLOWDOWN : 0 };
+  }
+
+  function drawArmNow() {
+    if (armArgs) H.drawArm(canvases.arm, ...armArgs, armPose());
+  }
+
+  function step(dt) {
+    const vOp = armArgs ? armArgs[3] : 0;
+    const omega = vOp / MOMENT_ARM_MM / SLOWDOWN;   // rad/s
+    if (anim.phase === "lift") {
+      if (omega <= 0) return;                       // isometric: no movement
+      anim.alpha += omega * dt;
+      if (anim.alpha >= H.ARM_LIFT_RAD) {
+        anim.alpha = H.ARM_LIFT_RAD;
+        anim.phase = "return";
+        anim.t = 0;
+      }
+    } else if (anim.phase === "return") {
+      anim.t += dt;
+      const u = Math.min(anim.t / RETURN_S, 1);
+      anim.alpha = H.ARM_LIFT_RAD * (1 - u * u * (3 - 2 * u));   // smooth ease
+      if (u >= 1) {
+        anim.phase = "hold";
+        anim.t = 0;
+      }
+    } else {
+      anim.t += dt;
+      if (anim.t >= HOLD_S) {
+        anim.phase = "lift";
+        anim.t = 0;
+      }
+    }
+  }
+
+  function frame(now) {
+    // First frame only sets the clock. Clamp so a stale timestamp can't go backwards,
+    // and cap the step after a background tab.
+    const dt = anim.last === null ? 0 : H.clip((now - anim.last) / 1000, 0, 0.1);
+    anim.last = now;
+    step(dt);
+    drawArmNow();
+    anim.raf = requestAnimationFrame(frame);
+  }
+
+  function setPlaying(on) {
+    anim.playing = on;
+    cancelAnimationFrame(anim.raf);
+    if (on) {
+      anim.last = null;
+      anim.raf = requestAnimationFrame(frame);
+    }
+    playBtn.setAttribute("aria-pressed", String(on));
+    playBtn.setAttribute("aria-label", on ? "Pause arm animation" : "Play arm animation");
+    playBtn.title = on ? "Pause" : "Play";
+    playBtn.classList.toggle("is-playing", on);
+    drawArmNow();
+  }
+
+  /** Stops the animation and puts the arm back at the start position. */
+  function stopAnimation() {
+    anim.alpha = 0;
+    anim.phase = "lift";
+    anim.t = 0;
+    if (anim.playing) setPlaying(false);
+  }
+
+  playBtn.addEventListener("click", () => setPlaying(!anim.playing));
+
+  /** Any slider, number box or preset change stops the animation, then redraws. */
+  function paramsChanged() {
+    stopAnimation();
+    scheduleUpdate();
+  }
 
   // ---- Simulation update -----------------------------------------------------
   function update() {
@@ -116,7 +206,8 @@
 
     H.drawForceVelocity(canvases.fv, model, params, vOp, state.showPower);
     H.drawSarcomere(canvases.sarc, contractionRatio, FOp, params.F0);
-    H.drawArm(canvases.arm, contractionRatio, FOp, params.F0, vOp);
+    armArgs = [contractionRatio, FOp, params.F0, vOp];
+    drawArmNow();
   }
 
   let pending = false;
@@ -141,5 +232,5 @@
   $("power-check").checked = state.showPower;
   update();
 
-  H.app = { state, update, applyCondition, model };
+  H.app = { state, update, applyCondition, model, anim, setPlaying };
 })(window.HillSim);

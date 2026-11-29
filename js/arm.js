@@ -7,15 +7,14 @@
   const SHOULDER = [0.0, 1.0];
   const ELBOW = [0.0, 0.0];
   const FOREARM_LEN = 0.95;
-  const MAX_FLEXION_DEG = 60.0;          // extra elbow flexion (above horizontal) at v = Vmax
+  const MAX_FLEXION_DEG = 60.0;          // top of the lift (elbow flexion above horizontal)
   const ORIGIN_OFFSET = [0.07, -0.12];   // muscle origin, relative to shoulder
   const INSERTION_DIST = 0.2;            // insertion distance along forearm from elbow
   const INSERTION_LIFT = 0.05;           // insertion sits on the top surface of the forearm
   const TENDON_ORIGIN = 0.1;
   const TENDON_INSERTION = 0.08;
   const BELLY_HALF_WIDTH = 0.09;         // belly half-width at resting length
-  const LOAD_REF = 500;                  // N; the largest F0 the slider allows (CONTROLS.F0.max in app.js)
-  const PLATE_R_MIN = 0.07, PLATE_R_MAX = 0.2;   // weight radius for a tiny load / for LOAD_REF
+  const PLATE_R = 0.12;                  // weight radius (fixed; force is shown by the muscle's colour)
   const X_MIN = -0.35, X_MAX = 1.45, Y_MIN = -0.65, Y_MAX = 1.4;
 
   const add = (a, b) => [a[0] + b[0], a[1] + b[1]];
@@ -37,15 +36,17 @@
 
   /**
    * Elbow flexor lifting a load, driven by the current operating point.
-   *  - Tension in the muscle = load in the hand = F (steady shortening, as in Hill's
-   *    afterloaded experiments). The weight is sized by F in newtons against a fixed
-   *    reference (LOAD_REF), so a stronger muscle (higher F0) lifts a visibly bigger
-   *    weight, and the weight still shrinks as v rises. Its area is proportional to F.
-   *  - Muscle colour intensity scales with F/F0 (force output).
-   *  - Elbow flexion uses the same v/Vmax ratio as the sarcomere panel.
+   *  - The weight in the hand is drawn at a fixed size; it does not change with F0 or v.
+   *  - Muscle colour intensity scales with F/F0 and is the only force indicator.
+   *  - The forearm angle comes from `pose` (set by the animation in app.js); it starts
+   *    horizontal. The arrow's length still scales with v/Vmax.
    *  - The belly keeps constant volume: width ~ 1/sqrt(length).
    */
-  HillSim.drawArm = function (canvas, contractionRatio, FOp, F0, vOp) {
+  HillSim.ARM_LIFT_RAD = (MAX_FLEXION_DEG * Math.PI) / 180;
+
+  /** pose: { alpha (rad above horizontal), returning (bool), slowdown (number, shown while playing) } */
+  HillSim.drawArm = function (canvas, contractionRatio, FOp, F0, vOp, pose) {
+    pose = pose || {};
     const { ctx, W, H } = HillSim.prepareCanvas(canvas);
     const th = HillSim.readTheme();
 
@@ -58,10 +59,9 @@
     const pt = s / 115;   // px per matplotlib point at the Python app's size
 
     const forceRatio = F0 > 0 ? HillSim.clip(FOp / F0, 0, 1) : 0;
-    const loadRatio = HillSim.clip(FOp / LOAD_REF, 0, 1);
     const r = HillSim.clip(contractionRatio, 0, 1);
 
-    const alpha = (MAX_FLEXION_DEG * r * Math.PI) / 180;
+    const alpha = HillSim.clip(pose.alpha || 0, 0, HillSim.ARM_LIFT_RAD);
     const u = [Math.cos(alpha), Math.sin(alpha)];
     const hand = add(ELBOW, mul(u, FOREARM_LEN));
 
@@ -100,8 +100,8 @@
     HillSim.polyline(ctx, [P(origin), P(bellyStart)]);
     HillSim.polyline(ctx, [P(bellyEnd), P(insertion)]);
 
-    // --- Movement arrow around the elbow (length ~ v/Vmax) ---
-    if (r > 0.005) {
+    // --- Movement arrow around the elbow (length ~ v/Vmax); hidden while lowering ---
+    if (r > 0.005 && !pose.returning) {
       const sweep = ((15 + 30 * r) * Math.PI) / 180;
       const R = 1.25;
       const angles = HillSim.linspace(alpha - 0.3 * sweep, alpha + 0.7 * sweep, 40);
@@ -145,13 +145,10 @@
     ctx.lineWidth = 1.2 * pt;
     ctx.stroke();
 
-    // --- Load in the hand (area ~ F in newtons, so radius ~ sqrt(F)) ---
+    // --- Weight in the hand (fixed size) ---
     const hp = P(hand);
-    if (forceRatio > 0.005) {
-      const plateR = PLATE_R_MIN + (PLATE_R_MAX - PLATE_R_MIN) * Math.sqrt(loadRatio);
-      HillSim.circle(ctx, hp[0], hp[1], plateR * s, "#7f8c8d", "#2c3e50", 1.5 * pt);
-      HillSim.circle(ctx, hp[0], hp[1], plateR * 0.35 * s, "#bdc3c7", "#2c3e50", 1 * pt);
-    }
+    HillSim.circle(ctx, hp[0], hp[1], PLATE_R * s, "#7f8c8d", "#2c3e50", 1.5 * pt);
+    HillSim.circle(ctx, hp[0], hp[1], PLATE_R * 0.35 * s, "#bdc3c7", "#2c3e50", 1 * pt);
     HillSim.circle(ctx, hp[0], hp[1], 0.055 * s, "#f1c27d", "#8d5524", 1.2 * pt);
 
     // --- Labels ---
@@ -160,7 +157,7 @@
       mode = "Isometric contraction";
       motion = "no movement";
     } else if (forceRatio <= 0.005) {
-      mode = "Unloaded shortening (V = Vmax)";
+      mode = "Maximum shortening velocity (F = 0)";
       motion = `movement: v = ${HillSim.fmt(vOp, 1)} mm/s`;
     } else {
       mode = "Concentric contraction";
@@ -177,8 +174,17 @@
     ctx.textBaseline = "top";
     const mp = P([0.55, -0.43]);
     ctx.fillText(motion, mp[0], mp[1]);
-    ctx.fillText(`tension = load = ${HillSim.fmt(FOp, 1)} N`, mp[0], mp[1] + small * 1.25);
+    ctx.fillText(`muscle force = ${HillSim.fmt(FOp, 1)} N`, mp[0], mp[1] + small * 1.25);
 
-    return { alpha, forceRatio, loadRatio, colour };
+    // Slow-motion note while the animation runs
+    if (pose.slowdown) {
+      ctx.fillStyle = th.muted;
+      ctx.textAlign = "left";
+      ctx.textBaseline = "top";
+      ctx.font = `400 ${small}px ${HillSim.FONT}`;
+      ctx.fillText(`Slow motion (${pose.slowdown}× slower)`, 8, 8);
+    }
+
+    return { alpha, forceRatio, colour };
   };
 })((window.HillSim = window.HillSim || {}));
