@@ -2,29 +2,30 @@
 (function (HillSim) {
   "use strict";
 
+  // Tooltips use Unicode subscripts because the title attribute can't render <sub>.
   HillSim.CONDITION_PRESETS = {
     average: {
       label: "Average",
-      F0: 100.0,
-      Vmax: 160.0,
-      k: 0.25,
-      tooltip: "Average adult skeletal muscle (F0=100 N, Vmax=160 mm/s, k=0.25)",
+      F0: 1059.9,
+      Vmax: 10.0,
+      k: 0.30,
+      tooltip: "Average adult skeletal muscle (F₀=1059.9 N, Vₘₐₓ=10.0 L₀/s, k=0.30)",
     },
     trained: {
       label: "Trained",
-      F0: 200.0,
-      Vmax: 240.0,
-      k: 0.35,
+      F0: 1193.4,
+      Vmax: 10.69,
+      k: 0.32,
       tooltip:
-        "Strength/power-trained muscle with greater cross-sectional area and fast-twitch output (F0=200 N, Vmax=240 mm/s, k=0.35)",
+        "Strength/power-trained muscle with greater cross-sectional area and fast-twitch output (F₀=1193.4 N, Vₘₐₓ=10.69 L₀/s, k=0.32)",
     },
     atrophied: {
-      label: "Muscle Atrophied",
-      F0: 50.0,
-      Vmax: 100.0,
-      k: 0.15,
+      label: "Atrophied",
+      F0: 953.91,
+      Vmax: 10.0,
+      k: 0.30,
       tooltip:
-        "Atrophied muscle with reduced cross-sectional area and slower shortening velocity (F0=50 N, Vmax=100 mm/s, k=0.15)",
+        "Atrophied muscle with reduced cross-sectional area and force output (F₀=953.91 N, Vₘₐₓ=10.0 L₀/s, k=0.30)",
     },
   };
 

@@ -158,10 +158,10 @@
       motion = "no movement";
     } else if (forceRatio <= 0.005) {
       mode = "Maximum shortening velocity (F = 0)";
-      motion = `movement: v = ${HillSim.fmt(vOp, 1)} mm/s`;
+      motion = `movement: v = ${HillSim.fmt(vOp, 2)} L₀/s`;
     } else {
       mode = "Concentric contraction";
-      motion = `movement: v = ${HillSim.fmt(vOp, 1)} mm/s`;
+      motion = `movement: v = ${HillSim.fmt(vOp, 2)} L₀/s`;
     }
     const big = HillSim.clip(11 * pt, 12, 15), small = HillSim.clip(9 * pt, 11, 13);
     const lp = P([0.55, -0.3]);

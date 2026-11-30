@@ -5,12 +5,13 @@
   const model = new H.ClassicalHillModel();
   const $ = (id) => document.getElementById(id);
 
-  // Same ranges, steps and defaults as the Python app
+  // Same ranges, steps and defaults as the Python app.
+  // `step` is the slider resolution; `spinStep` (if set) is the number box's arrow step.
   const CONTROLS = {
-    F0:   { min: 10,   max: 500, step: 1,    decimals: 1 },
-    Vmax: { min: 10,   max: 500, step: 1,    decimals: 1 },
-    k:    { min: 0.05, max: 1.0, step: 0.01, decimals: 2 },
-    v:    { min: 0,    max: 100, step: 1,    decimals: 1 },   // % of Vmax
+    F0:   { min: 100,  max: 2000, step: 0.01, decimals: 2, spinStep: 10 },    // N
+    Vmax: { min: 1,    max: 20,   step: 0.01, decimals: 2, spinStep: 0.1 },   // L0/s
+    k:    { min: 0.05, max: 1.0,  step: 0.01, decimals: 2 },
+    v:    { min: 0,    max: 100,  step: 1,    decimals: 1 },                  // % of Vmax
   };
 
   const defaults = H.CONDITION_PRESETS.average;
@@ -41,8 +42,9 @@
     [range, num].forEach((el) => {
       el.min = c.min;
       el.max = c.max;
-      el.step = c.step;
     });
+    range.step = c.step;
+    num.step = c.spinStep || c.step;
 
     range.addEventListener("input", () => {
       if (setValue(key, range.value)) {
@@ -104,8 +106,11 @@
   // Lift speed follows the real joint speed for the operating velocity:
   //   angular speed = shortening velocity / moment arm,
   // slowed down by SLOWDOWN so it can be followed by eye.
+  // Velocities are in optimal fibre lengths per second (L0/s), so they are turned
+  // into mm/s with a typical biceps optimal fibre length first.
+  const MUSCLE_L0_MM = 116;   // biceps optimal fibre length (about 11.6 cm)
   const MOMENT_ARM_MM = 40;   // biceps moment arm at the elbow (about 4 cm)
-  const SLOWDOWN = 4;
+  const SLOWDOWN = 10;
   const RETURN_S = 0.5;       // lowering back down (not part of the model)
   const HOLD_S = 0.3;         // pause at the bottom before the next lift
 
@@ -123,7 +128,7 @@
 
   function step(dt) {
     const vOp = armArgs ? armArgs[3] : 0;
-    const omega = vOp / MOMENT_ARM_MM / SLOWDOWN;   // rad/s
+    const omega = (vOp * MUSCLE_L0_MM) / MOMENT_ARM_MM / SLOWDOWN;   // rad/s
     if (anim.phase === "lift") {
       if (omega <= 0) return;                       // isometric: no movement
       anim.alpha += omega * dt;
@@ -198,11 +203,13 @@
     const POp = FOp * vOp;
     const contractionRatio = vMax > 0 ? vOp / vMax : 0;
 
-    readouts.vmax.textContent = `${H.fmt(vMax, 1)} mm/s`;
+    // Only numbers are inserted, so innerHTML is safe here (needed for the subscripts)
+    const L0s = "L<sub>0</sub>/s";
+    readouts.vmax.innerHTML = `${H.fmt(vMax, 2)} ${L0s}`;
     readouts.k.textContent = H.fmt(params.k, 2);
-    readouts.F.textContent = `${H.fmt(FOp, 1)} N`;
-    readouts.v.textContent = `${H.fmt(vOp, 1)} mm/s`;
-    readouts.P.textContent = `${H.fmt(POp, 1)} mW`;
+    readouts.F.textContent = `${H.fmt(FOp, 2)} N`;
+    readouts.v.innerHTML = `${H.fmt(vOp, 2)} ${L0s}`;
+    readouts.P.innerHTML = `${H.fmt(POp, 1)} N·${L0s}`;
 
     H.drawForceVelocity(canvases.fv, model, params, vOp, state.showPower);
     H.drawSarcomere(canvases.sarc, contractionRatio, FOp, params.F0);

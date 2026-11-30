@@ -98,7 +98,7 @@
     ctx.fillStyle = th.fg;
     ctx.textAlign = "center";
     ctx.textBaseline = "bottom";
-    ctx.fillText("Shortening Velocity (mm/s)", L + pw / 2, H - 4);
+    ctx.fillText("Shortening Velocity (L₀/s)", L + pw / 2, H - 4);
 
     const vlabel = (text, x, colour) => {
       ctx.save();
@@ -111,7 +111,7 @@
       ctx.restore();
     };
     vlabel("Force (N)", 14, th.fv);
-    if (showPower) vlabel("Power (N·mm/s or mW)", W - 12, th.power);
+    if (showPower) vlabel("Power (N·L₀/s)", W - 12, th.power);
 
     // Legend (top-right, where the hyperbola leaves empty space). Skipped on narrow
     // plots, where it would cover the curves; the coloured axis labels still identify them.

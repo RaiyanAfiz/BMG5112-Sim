@@ -3,26 +3,26 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Hill Muscle Simulator</title>
+  <title>Muscle Contraction Simulator</title>
   <meta name="description" content="Interactive Hill-type muscle contraction simulator: force-velocity curve, mechanical power, sarcomere cross-bridges and a whole-muscle view.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M4 26 Q8 6 28 6' fill='none' stroke='%231f4fd8' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='12' cy='15' r='3.5' fill='%23d62828'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
   <header class="app-header">
-    <h1>Hill-Type Muscle Contraction Simulator</h1>
+    <h1>Muscle Contraction Simulator</h1>
     <p class="subtitle">Classical Hill model: (F + a)(v + b) = (F<sub>0</sub> + a)·b, with a = k·F<sub>0</sub> and b = k·V<sub>max</sub></p>
   </header>
 
   <main class="layout">
     <section class="column controls" aria-label="Controls">
       <fieldset class="card">
-        <legend>Muscle Condition</legend>
+        <legend>Conditions</legend>
         <div id="conditions" class="radio-row"></div>
       </fieldset>
 
       <fieldset class="card">
-        <legend>Hill Parameters &amp; Controls</legend>
+        <legend>Set Parameters</legend>
 
         <div class="control">
           <label for="F0-num">Isometric Force (F<sub>0</sub>) [N]</label>
@@ -33,9 +33,9 @@
         </div>
 
         <div class="control">
-          <label for="Vmax-num">Max Shortening Velocity (V<sub>max</sub>) [mm/s]</label>
+          <label for="Vmax-num">Max Shortening Velocity (V<sub>max</sub>) [L<sub>0</sub>/s]</label>
           <div class="control-row">
-            <input type="range" id="Vmax-range" aria-label="Maximum shortening velocity in millimetres per second">
+            <input type="range" id="Vmax-range" aria-label="Maximum shortening velocity in optimal lengths per second">
             <input type="number" id="Vmax-num" inputmode="decimal">
           </div>
         </div>
@@ -49,12 +49,12 @@
         </div>
 
         <div class="control">
-          <label for="v-num">Operating Velocity (v)</label>
+          <label for="v-num">Operating Velocity (v) [% of V<sub>max</sub>]</label>
           <div class="control-row">
             <input type="range" id="v-range" aria-label="Operating velocity as a percentage of Vmax">
             <span class="num-with-unit">
               <input type="number" id="v-num" inputmode="decimal">
-              <span class="unit">% of V<sub>max</sub></span>
+              <span class="unit">%</span>
             </span>
           </div>
         </div>
@@ -66,7 +66,7 @@
       </fieldset>
 
       <section class="card" aria-labelledby="readout-title">
-        <h2 id="readout-title" class="card-title">Instantaneous Mechanics Readout</h2>
+        <h2 id="readout-title" class="card-title">Current Readout</h2>
         <dl class="readouts" aria-live="polite">
           <div><dt>V<sub>max</sub></dt><dd id="ro-vmax"></dd></div>
           <div><dt>Curvature (k)</dt><dd id="ro-k"></dd></div>
